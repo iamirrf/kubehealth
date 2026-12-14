@@ -38,6 +38,8 @@ def get_pipeline_status_with_retry():
                 print(f"Attempt {attempt + 1}: Got status code {response.status_code}, retrying...")
         except requests.exceptions.RequestException as e:
             print(f"Attempt {attempt + 1}: Request failed: {str(e)}, retrying...")
+        except ValueError as e:
+            print(f"Attempt {attempt + 1}: Response was not valid JSON: {str(e)}, retrying...")
 
         time.sleep(RETRY_INTERVAL)
 
