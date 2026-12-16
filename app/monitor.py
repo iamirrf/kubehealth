@@ -51,6 +51,19 @@ def generate_reports():
         # Fetch pipeline status
         pipeline_data = get_pipeline_status_with_retry()
 
+        # Name every missing field in one clear error instead of letting a
+        # bare KeyError surface partway through building the report.
+        required_fields = (
+            "total_jobs", "successful_jobs", "failed_jobs",
+            "running_jobs", "pending_jobs", "jobs",
+        )
+        missing_fields = [field for field in required_fields if field not in pipeline_data]
+        if missing_fields:
+            raise Exception(
+                "Pipeline status payload is missing required field(s): "
+                + ", ".join(missing_fields)
+            )
+
         # Generate JSON report
         json_report = {
             "timestamp": datetime.now().isoformat(),
