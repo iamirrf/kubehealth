@@ -1,5 +1,5 @@
 import json
-from jsonschema import validate, ValidationError
+from jsonschema import validate, ValidationError, SchemaError
 
 # Define the schema for pipeline reports
 PIPELINE_REPORT_SCHEMA = {
@@ -75,7 +75,7 @@ def validate_report(report):
     try:
         validate(instance=report, schema=PIPELINE_REPORT_SCHEMA)
         return True
-    except ValidationError as e:
+    except (ValidationError, SchemaError) as e:
         print(f"Schema validation error: {e.message}")
         return False
 
@@ -102,6 +102,6 @@ def validate_report_with_file_schema(report, schema_path):
     try:
         validate(instance=report, schema=schema)
         return True
-    except ValidationError as e:
+    except (ValidationError, SchemaError) as e:
         print(f"Schema validation error: {e.message}")
         return False
