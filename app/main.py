@@ -14,6 +14,10 @@ PORT = int(os.getenv('PORT', 8080))
 DEFAULT_TIMEOUT = 5  # seconds
 RETRY_INTERVAL = 0.5  # seconds
 
+def _count_by_status(jobs, status):
+    """Count the jobs with the given status."""
+    return len([j for j in jobs if j["status"] == status])
+
 @app.route('/mock/pipeline/status', methods=['GET'])
 def get_pipeline_status():
     """Mock endpoint that simulates OpenShift pipeline results"""
@@ -33,10 +37,10 @@ def get_pipeline_status():
         response_data = {
             "timestamp": datetime.now().isoformat(),
             "total_jobs": len(pipeline_jobs),
-            "successful_jobs": len([j for j in pipeline_jobs if j["status"] == "success"]),
-            "failed_jobs": len([j for j in pipeline_jobs if j["status"] == "failed"]),
-            "running_jobs": len([j for j in pipeline_jobs if j["status"] == "running"]),
-            "pending_jobs": len([j for j in pipeline_jobs if j["status"] == "pending"]),
+            "successful_jobs": _count_by_status(pipeline_jobs, "success"),
+            "failed_jobs": _count_by_status(pipeline_jobs, "failed"),
+            "running_jobs": _count_by_status(pipeline_jobs, "running"),
+            "pending_jobs": _count_by_status(pipeline_jobs, "pending"),
             "jobs": pipeline_jobs
         }
 
@@ -67,14 +71,12 @@ def metrics():
 
 def run_api():
     """Run the Flask application"""
-    import os
     host = os.getenv('HOST', '0.0.0.0')  # Allow host to be configured via environment variable
     app.run(host=host, port=PORT, debug=False)
 
 if __name__ == '__main__':
     # Try different ports if default is taken
     ports_to_try = [PORT, 8081, 8082, 8083]
-    import os
     host = os.getenv('HOST', '0.0.0.0')  # Allow host to be configured via environment variable
     for port in ports_to_try:
         try:
