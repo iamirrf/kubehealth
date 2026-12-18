@@ -106,8 +106,14 @@ def generate_reports():
 """
 
         for job in json_report['jobs']:
-            status_emoji = status_emojis.get(job['status'], '❓')
-            markdown_content += f"- **{job['name']}**: {job['status']} {status_emoji} (Duration: {job['duration']}s)\n"
+            # A job entry missing a display field still gets a line in the
+            # report. One thin entry should not kill the whole run after
+            # the JSON report has already been written and validated.
+            job_name = job.get('name', 'unknown')
+            job_status = job.get('status', 'unknown')
+            job_duration = job.get('duration', '?')
+            status_emoji = status_emojis.get(job_status, '❓')
+            markdown_content += f"- **{job_name}**: {job_status} {status_emoji} (Duration: {job_duration}s)\n"
 
         # Save Markdown report
         with open('pipeline_report.md', 'w') as f:
