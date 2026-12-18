@@ -1,3 +1,13 @@
+"""Mock pipeline API for kubehealth.
+
+This small Flask app stands in for a real OpenShift pipeline service so
+the monitor in app/monitor.py has something honest to poll. It serves a
+randomised pipeline status, a plain health check, and placeholder
+metrics. The job counts in the status payload come from one shared
+counter, _count_by_status, so the summary can never disagree with the
+job list it ships beside it.
+"""
+
 import os
 import random
 from datetime import datetime
@@ -20,7 +30,12 @@ def _count_by_status(jobs, status):
 
 @app.route('/mock/pipeline/status', methods=['GET'])
 def get_pipeline_status():
-    """Mock endpoint that simulates OpenShift pipeline results"""
+    """Mock endpoint that simulates OpenShift pipeline results.
+
+    Each call builds a fresh random set of jobs, so two calls rarely
+    agree. That is the point: the monitor must cope with whatever
+    counts and statuses the day brings.
+    """
     try:
         # Simulate pipeline data with different statuses
         pipeline_jobs = [
@@ -56,7 +71,11 @@ def health_check():
 
 @app.route('/metrics', methods=['GET'])
 def metrics():
-    """Prometheus metrics endpoint"""
+    """Prometheus metrics endpoint.
+
+    Placeholder values for now. The shape is the contract the monitor
+    and any scraper can rely on while real counters are wired up.
+    """
     # In a real implementation, this would return Prometheus-formatted metrics
     # For now, return basic metrics
     return jsonify({
@@ -70,12 +89,13 @@ def metrics():
     }), 200
 
 def run_api():
-    """Run the Flask application"""
+    """Run the Flask application on the configured host and port."""
     host = os.getenv('HOST', '0.0.0.0')  # Allow host to be configured via environment variable
     app.run(host=host, port=PORT, debug=False)
 
 if __name__ == '__main__':
-    # Try different ports if default is taken
+    # Direct runs try the configured port first, then the next three,
+    # so a busy local port does not stop a developer cold.
     ports_to_try = [PORT, 8081, 8082, 8083]
     host = os.getenv('HOST', '0.0.0.0')  # Allow host to be configured via environment variable
     for port in ports_to_try:
