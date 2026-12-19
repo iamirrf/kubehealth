@@ -67,17 +67,22 @@ PIPELINE_REPORT_SCHEMA = {
     ]
 }
 
+def _validate_against_schema(report, schema):
+    """Run one validation and report the outcome the same way for every caller."""
+    try:
+        validate(instance=report, schema=schema)
+        return True
+    except (ValidationError, SchemaError) as e:
+        print(f"Schema validation error: {e.message}")
+        return False
+
+
 def validate_report(report):
     """
     Validate a pipeline report against the schema
     Returns True if valid, False otherwise
     """
-    try:
-        validate(instance=report, schema=PIPELINE_REPORT_SCHEMA)
-        return True
-    except (ValidationError, SchemaError) as e:
-        print(f"Schema validation error: {e.message}")
-        return False
+    return _validate_against_schema(report, PIPELINE_REPORT_SCHEMA)
 
 def load_schema_from_file(schema_path):
     """
@@ -99,9 +104,4 @@ def validate_report_with_file_schema(report, schema_path):
     if schema is None:
         return False
 
-    try:
-        validate(instance=report, schema=schema)
-        return True
-    except (ValidationError, SchemaError) as e:
-        print(f"Schema validation error: {e.message}")
-        return False
+    return _validate_against_schema(report, schema)
