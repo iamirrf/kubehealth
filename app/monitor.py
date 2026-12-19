@@ -41,7 +41,10 @@ def get_pipeline_status_with_retry():
         except ValueError as e:
             print(f"Attempt {attempt + 1}: Response was not valid JSON: {str(e)}, retrying...")
 
-        time.sleep(RETRY_INTERVAL)
+        # No pause after the final attempt: there is no next attempt to
+        # wait for, so the failure below should surface right away.
+        if attempt < MAX_RETRIES - 1:
+            time.sleep(RETRY_INTERVAL)
 
     raise Exception(f"Failed to fetch pipeline status after {MAX_RETRIES} attempts")
 
