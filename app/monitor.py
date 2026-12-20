@@ -1,3 +1,10 @@
+"""Pipeline monitor: fetch the mock pipeline status and write the reports.
+
+The monitor polls the pipeline service (API_BASE_URL, default
+http://localhost:8080) with retries, validates the payload shape, and
+writes pipeline_report.json and pipeline_report.md for the current run.
+"""
+
 import os
 import json
 import requests
@@ -49,7 +56,12 @@ def get_pipeline_status_with_retry():
     raise Exception(f"Failed to fetch pipeline status after {MAX_RETRIES} attempts")
 
 def generate_reports():
-    """Generate JSON and Markdown reports based on pipeline status"""
+    """Generate JSON and Markdown reports based on pipeline status.
+
+    Fetches the status with retries, names every missing required field
+    in one error, validates the JSON report against the report schema,
+    then writes both report files. Returns the JSON report dict.
+    """
     try:
         # Fetch pipeline status
         pipeline_data = get_pipeline_status_with_retry()
@@ -135,7 +147,11 @@ def generate_reports():
         raise
 
 def run_monitor():
-    """Main function to run the monitoring process"""
+    """Main function to run the monitoring process.
+
+    Runs one report pass and returns its JSON report; a failure is
+    printed and re-raised so the caller sees the run did not succeed.
+    """
     print("Starting pipeline monitor...")
     try:
         report = generate_reports()
