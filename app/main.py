@@ -25,8 +25,12 @@ DEFAULT_TIMEOUT = 5  # seconds
 RETRY_INTERVAL = 0.5  # seconds
 
 def _count_by_status(jobs, status):
-    """Count the jobs with the given status."""
-    return len([j for j in jobs if j["status"] == status])
+    """Count the jobs with the given status.
+
+    A job entry with no status field counts for no status instead of
+    raising KeyError and taking the whole status response down with it.
+    """
+    return len([j for j in jobs if j.get("status") == status])
 
 @app.route('/mock/pipeline/status', methods=['GET'])
 def get_pipeline_status():
