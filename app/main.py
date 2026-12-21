@@ -107,7 +107,7 @@ if __name__ == '__main__':
             app.run(host=host, port=port, debug=False)
             break
         except OSError:
-            if port == 8083: # Last port in the list
+            if port == ports_to_try[-1]: # Last port in the list
                 print(f"Could not bind to any of the ports: {ports_to_try}")
                 exit(1)
             else:
