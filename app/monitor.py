@@ -21,7 +21,17 @@ RETRY_INTERVAL = 0.5  # seconds
 MAX_RETRIES = 10  # Total time = MAX_RETRIES * RETRY_INTERVAL
 
 def get_pipeline_status_with_retry():
-    """Fetch pipeline status with retry logic"""
+    """Fetch the pipeline status payload, retrying transient failures.
+
+    Two retry layers apply. The session adapter retries a single
+    request up to 3 times with backoff on 429 and 5xx responses, and
+    the loop around it makes up to MAX_RETRIES attempts, pausing
+    RETRY_INTERVAL seconds between attempts but not after the final
+    one. A non-200 response, a request error, and a body that is not
+    valid JSON all count as a failed attempt. Returns the decoded
+    status payload from the first 200 response, and raises Exception
+    once every attempt has failed.
+    """
     url = f"{API_BASE_URL}/mock/pipeline/status"
 
     # Set up retry strategy
