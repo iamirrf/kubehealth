@@ -1,5 +1,7 @@
 import json
-from jsonschema import validate, ValidationError, SchemaError
+from datetime import datetime
+
+from jsonschema import FormatChecker, SchemaError, ValidationError, validate
 
 # Define the schema for pipeline reports
 PIPELINE_REPORT_SCHEMA = {
@@ -67,10 +69,30 @@ PIPELINE_REPORT_SCHEMA = {
     ]
 }
 
+_FORMAT_CHECKER = FormatChecker()
+
+
+@_FORMAT_CHECKER.checks("date-time", raises=ValueError)
+def _is_date_time(value):
+    """Check one date-time string by actually parsing it.
+
+    jsonschema ships no active date-time checker unless an rfc3339 parser
+    happens to be installed, so the format check is registered here on top
+    of datetime.fromisoformat, which parses everything this pipeline
+    writes. A date with no time part is not a date-time and fails.
+    """
+    if not isinstance(value, str):
+        return True
+    if "T" not in value and "t" not in value:
+        raise ValueError("date-time value has no time part")
+    datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith(("Z", "z")) else value)
+    return True
+
+
 def _validate_against_schema(report, schema):
     """Run one validation and report the outcome the same way for every caller."""
     try:
-        validate(instance=report, schema=schema)
+        validate(instance=report, schema=schema, format_checker=_FORMAT_CHECKER)
         return True
     except (ValidationError, SchemaError) as e:
         print(f"Schema validation error: {e.message}")
