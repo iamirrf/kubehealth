@@ -89,6 +89,35 @@ def generate_reports():
                 + ", ".join(missing_fields)
             )
 
+        # The summary counts must agree with each other and with the job
+        # list beside them. Field by field validation cannot see a report
+        # that contradicts itself, so check the agreement here, before any
+        # report file is written, and name the disagreement.
+        status_counts = {
+            "successful_jobs": "success",
+            "failed_jobs": "failed",
+            "running_jobs": "running",
+            "pending_jobs": "pending",
+        }
+        counted_total = sum(pipeline_data[field] for field in status_counts)
+        if counted_total != pipeline_data["total_jobs"]:
+            raise Exception(
+                "Pipeline status counts do not add up: successful + failed "
+                f"+ running + pending is {counted_total}, but total_jobs "
+                f"is {pipeline_data['total_jobs']}"
+            )
+        for field, status in status_counts.items():
+            in_list = sum(
+                1 for job in pipeline_data["jobs"]
+                if isinstance(job, dict) and job.get("status") == status
+            )
+            if in_list != pipeline_data[field]:
+                raise Exception(
+                    f"Pipeline status count for {field} is "
+                    f"{pipeline_data[field]}, but the jobs list holds "
+                    f"{in_list} job(s) with status '{status}'"
+                )
+
         # Generate JSON report
         json_report = {
             "timestamp": datetime.now().isoformat(),
