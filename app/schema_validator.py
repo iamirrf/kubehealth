@@ -1,3 +1,12 @@
+"""Schema validation for kubehealth pipeline reports.
+
+The schema in this module is the contract monitor.py writes against:
+a report timestamp, the five job counts, and one entry per job with
+its name, status, timestamp, duration, and pipeline type. Callers get
+a plain True or False back; the reason for a failure is printed, not
+raised, so a bad report never takes the caller down with it.
+"""
+
 import json
 from datetime import datetime
 
@@ -101,14 +110,20 @@ def _validate_against_schema(report, schema):
 
 def validate_report(report):
     """
-    Validate a pipeline report against the schema
-    Returns True if valid, False otherwise
+    Validate a pipeline report against PIPELINE_REPORT_SCHEMA.
+
+    The report is checked against the built in schema, including the
+    date-time format check registered above. Returns True if valid,
+    False otherwise; a validation failure is printed, not raised.
     """
     return _validate_against_schema(report, PIPELINE_REPORT_SCHEMA)
 
 def load_schema_from_file(schema_path):
     """
-    Load schema from a file
+    Load a JSON schema from the file at schema_path.
+
+    Returns the parsed schema, or None when the file cannot be read
+    or parsed; the error is printed, not raised.
     """
     try:
         with open(schema_path, 'r') as f:
@@ -120,7 +135,11 @@ def load_schema_from_file(schema_path):
 
 def validate_report_with_file_schema(report, schema_path):
     """
-    Validate a report against a schema loaded from file
+    Validate a report against a schema loaded from a file.
+
+    Returns False without validating when the schema file cannot be
+    loaded, and otherwise returns the same True or False outcome as
+    validate_report.
     """
     schema = load_schema_from_file(schema_path)
     if schema is None:
