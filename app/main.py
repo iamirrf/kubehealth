@@ -92,16 +92,20 @@ def metrics():
         }
     }), 200
 
+def _host():
+    """The configured bind host, shared by every run path below."""
+    return os.getenv('HOST', '0.0.0.0')  # Allow host to be configured via environment variable
+
+
 def run_api():
     """Run the Flask application on the configured host and port."""
-    host = os.getenv('HOST', '0.0.0.0')  # Allow host to be configured via environment variable
-    app.run(host=host, port=PORT, debug=False)
+    app.run(host=_host(), port=PORT, debug=False)
 
 if __name__ == '__main__':
     # Direct runs try the configured port first, then the next three,
     # so a busy local port does not stop a developer cold.
     ports_to_try = [PORT, 8081, 8082, 8083]
-    host = os.getenv('HOST', '0.0.0.0')  # Allow host to be configured via environment variable
+    host = _host()
     for port in ports_to_try:
         try:
             app.run(host=host, port=port, debug=False)
