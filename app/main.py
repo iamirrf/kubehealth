@@ -13,14 +13,32 @@ import random
 from datetime import datetime
 from flask import Flask, jsonify
 
+def _env_int(name, default):
+    """Read an integer environment setting, with a fallback.
+
+    A malformed value used to raise ValueError while this module was
+    still importing, so the service never started and the error pointed
+    at the import machinery instead of the setting that was wrong. Now a
+    bad value prints a warning naming it and the documented default
+    takes over. Valid values behave exactly as before.
+    """
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        print(f"Warning: {name}={raw!r} is not an integer, using the default {default}.")
+        return default
+
 # Set deterministic randomness
-RANDOM_SEED = int(os.getenv('RANDOM_SEED', 42))
+RANDOM_SEED = _env_int('RANDOM_SEED', 42)
 random.seed(RANDOM_SEED)
 
 app = Flask(__name__)
 
 # Configuration
-PORT = int(os.getenv('PORT', 8080))
+PORT = _env_int('PORT', 8080)
 DEFAULT_TIMEOUT = 5  # seconds
 RETRY_INTERVAL = 0.5  # seconds
 
