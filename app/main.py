@@ -120,9 +120,14 @@ def run_api():
     app.run(host=_host(), port=PORT, debug=False)
 
 if __name__ == '__main__':
-    # Direct runs try the configured port first, then the next three,
-    # so a busy local port does not stop a developer cold.
-    ports_to_try = [PORT, 8081, 8082, 8083]
+    # Direct runs try the configured port first, then the next three
+    # after it, so a busy local port does not stop a developer cold.
+    # The list is built from PORT, so the default still tries 8080
+    # then 8081 to 8083, and any other configured port falls forward
+    # from itself instead of back to 8081. run_api above deliberately
+    # does not share this fallback: it runs the configured port once
+    # and lets a busy port fail.
+    ports_to_try = [PORT + offset for offset in range(4)]
     host = _host()
     for port in ports_to_try:
         try:
