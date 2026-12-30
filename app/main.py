@@ -39,8 +39,6 @@ app = Flask(__name__)
 
 # Configuration
 PORT = _env_int('PORT', 8080)
-DEFAULT_TIMEOUT = 5  # seconds
-RETRY_INTERVAL = 0.5  # seconds
 
 def _count_by_status(jobs, status):
     """Count the jobs with the given status.
