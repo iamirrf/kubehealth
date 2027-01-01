@@ -12,7 +12,12 @@ from datetime import datetime
 
 from jsonschema import FormatChecker, SchemaError, ValidationError, validate
 
-# Define the schema for pipeline reports
+# The report contract the monitor writes against. Every count is a
+# non-negative integer, the four status counts sit beside the job list
+# they summarise, and each job carries the five fields the reports
+# print. Whether the counts agree with the list itself is checked in
+# monitor.py before validation runs, because a schema can only ever
+# check one field at a time.
 PIPELINE_REPORT_SCHEMA = {
     "type": "object",
     "properties": {
